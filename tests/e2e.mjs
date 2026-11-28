@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -29,7 +29,7 @@ function waitForMatch(child, stream, pattern, label) {
       const match = buffer.match(pattern);
       if (match) finish(null, match);
     };
-    const onExit = (code) => finish(new Error(`${label} process exited before readiness (exit ${code}).`));
+    const onExit = (code, signal) => finish(new Error(`${label} process exited before readiness (${signal ? `signal ${signal}` : `exit ${code}`}).`));
     const onError = (error) => finish(new Error(`${label} process failed to start: ${error.message}`));
     const finish = (error, match) => {
       clearTimeout(timer);
@@ -45,9 +45,30 @@ function waitForMatch(child, stream, pattern, label) {
   });
 }
 
+async function waitForDevTools(child, activePortPath) {
+  let spawnError = null;
+  child.once("error", (error) => {
+    spawnError = error;
+  });
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    if (spawnError) throw new Error(`headless Chrome process failed to start: ${spawnError.message}`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`headless Chrome process exited before readiness (${child.signalCode ? `signal ${child.signalCode}` : `exit ${child.exitCode}`}).`);
+    }
+    if (existsSync(activePortPath)) {
+      const [port] = readFileSync(activePortPath, "utf8").split(/\r?\n/);
+      if (Number(port) > 0) return Number(port);
+    }
+    await delay(100);
+  }
+  throw new Error("Timed out waiting for headless Chrome.");
+}
+
 async function waitForJson(url, child, attempts = 50) {
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    if (child.exitCode !== null) throw new Error(`Child process exited before ${url} became ready (exit ${child.exitCode}).`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`Child process exited before ${url} became ready (${child.signalCode ? `signal ${child.signalCode}` : `exit ${child.exitCode}`}).`);
+    }
     try {
       const response = await fetch(url);
       if (response.ok) return response.json();
@@ -156,7 +177,7 @@ async function run(serverPort, browserPort) {
 }
 
 async function stopChild(child) {
-  if (!child || !child.pid || child.exitCode !== null) return;
+  if (!child || !child.pid || child.exitCode !== null || child.signalCode !== null) return;
   const exited = new Promise((resolve) => child.once("exit", resolve));
   try {
     child.kill("SIGTERM");
@@ -181,12 +202,12 @@ try {
     "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
     "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
-  const [serverMatch, browserMatch] = await Promise.all([
+  ], { stdio: "ignore" });
+  const [serverMatch, browserPort] = await Promise.all([
     waitForMatch(server, server.stdout, /http:\/\/127\.0\.0\.1:(\d+)/, "test server"),
-    waitForMatch(browser, browser.stderr, /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//, "headless Chrome"),
+    waitForDevTools(browser, join(profile, "DevToolsActivePort")),
   ]);
-  await run(Number(serverMatch[1]), Number(browserMatch[1]));
+  await run(Number(serverMatch[1]), browserPort);
 } finally {
   await Promise.all([stopChild(server), stopChild(browser)]);
   if (profile) rmSync(profile, { recursive: true, force: true });
