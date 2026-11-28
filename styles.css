@@ -186,6 +186,7 @@ h1 em { color: var(--accent); font-weight: 400; }
   color: var(--paper);
 }
 .tool-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, .75fr); gap: clamp(2rem, 4vw, 4rem); }
+.tool-layout > * { min-width: 0; }
 .search-wrap { position: relative; z-index: 4; }
 .search-wrap label { display: block; margin-bottom: .65rem; font-size: .82rem; font-weight: 750; color: var(--muted); }
 .search-field { display: flex; align-items: center; gap: .7rem; border: 1px solid var(--line); background: var(--paper); border-radius: 14px; padding: 0 1rem; }
@@ -232,8 +233,10 @@ h1 em { color: var(--accent); font-weight: 400; }
 .list-vibe strong, .list-vibe small { display: block; }
 .list-vibe small { color: var(--muted); margin-top: .3rem; line-height: 1.4; }
 
-.direction-panel { border-left: 1px solid var(--line); padding-left: clamp(1.5rem, 3vw, 3rem); }
-.domain-picker { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+.direction-panel { min-width: 0; border-left: 1px solid var(--line); padding-left: clamp(1.5rem, 3vw, 3rem); }
+.domain-picker { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); border-radius: 14px; }
+.domain-picker button { min-width: 0; }
+.domain-picker button:focus-visible { outline-offset: -2px; }
 .panel-block { margin-top: 1.8rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .block-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .block-heading h3 { margin: 0; font-size: .95rem; }
@@ -320,8 +323,7 @@ noscript { display: block; padding: 1rem; background: #fff3cd; color: #3d3319; t
   .feel-wheel { width: 100%; max-width: 100%; }
   .discovery-panel { overflow: hidden; }
   .vibe-list { grid-template-columns: 1fr; }
-  .domain-picker { overflow-x: auto; }
-  .domain-picker button { padding: .55rem .5rem; font-size: .74rem; }
+  .domain-picker button { border-radius: 10px; padding: .65rem .5rem; font-size: .78rem; }
   .output-actions { justify-content: flex-start; }
   .steps { grid-template-columns: 1fr; }
   footer { flex-direction: column; }

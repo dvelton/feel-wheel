@@ -173,6 +173,9 @@ async function run(serverPort, browserPort) {
   await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   assert.equal(await cdp.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), true);
   assert.equal(await cdp.evaluate("document.querySelector('[data-testid=wheel]').getBoundingClientRect().width <= document.documentElement.clientWidth"), true);
+  assert.equal(await cdp.evaluate("(() => { document.documentElement.style.fontSize = '200%'; const pickerNode = document.querySelector('.domain-picker'); const picker = pickerNode.getBoundingClientRect(); return picker.left >= 0 && picker.right <= document.documentElement.clientWidth && [...pickerNode.querySelectorAll('button')].every((button) => { const rect = button.getBoundingClientRect(); return rect.left >= picker.left - 1 && rect.right <= picker.right + 1 && button.scrollWidth <= button.clientWidth; }); })()"), true);
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
+  assert.equal(await cdp.evaluate("(() => { document.documentElement.style.fontSize = '150%'; const pickerNode = document.querySelector('.domain-picker'); const picker = pickerNode.getBoundingClientRect(); return picker.left >= 0 && picker.right <= document.documentElement.clientWidth && [...pickerNode.querySelectorAll('button')].every((button) => button.scrollWidth <= button.clientWidth); })()"), true);
   process.stdout.write("Browser user-flow test passed.\n");
 }
 

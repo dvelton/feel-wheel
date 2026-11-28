@@ -61,9 +61,11 @@ That command uses built-in Node.js modules and an installed Chrome or Chromium b
 
 This project began with a feelings-wheel image and a question: if a wheel can help someone move from a broad emotion to a more precise word, could a similar tool help people express the nuances of the vibe they want from an AI agent?
 
-The project gives a direct nod to the feelings-wheel tradition, especially Gloria Willcox's 1982 article, ["The Feeling Wheel"](https://doi.org/10.1177/036215378201200411), which described a tool for moving from broad feeling categories to more specific emotional vocabulary.
+<p align="center">
+  <img src="assets/original-feelings-wheel.jpg" width="360" alt="The feelings wheel image that inspired Feel Wheel">
+</p>
 
-Feel Wheel does not reproduce Willcox's wheel or the wheel that prompted the project. Its taxonomy, wording, visual structure, and agent-direction system were created for this project. It is not a mental-health or diagnostic tool.
+The project gives a direct nod to the feelings-wheel tradition, especially Gloria Willcox's 1982 article, ["The Feeling Wheel"](https://doi.org/10.1177/036215378201200411), which described a tool for moving from broad feeling categories to more specific emotional vocabulary.
 
 ## Project principles
 
@@ -90,5 +92,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). New terms need a distinct meaning, ident
 
 ## License
 
-Feel Wheel is available under the [MIT License](LICENSE). The feelings-wheel sources acknowledged above inspired the general progressive-naming concept; their taxonomies and artwork are not included.
+Feel Wheel is available under the [MIT License](LICENSE).
 
