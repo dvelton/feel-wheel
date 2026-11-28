@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Feel Wheel helps you find precise words for the vibe you want and turn them into practical AI instructions.">
+    <meta name="author" content="Dan Velton">
+    <meta name="theme-color" content="#f6f1e7">
+    <meta property="og:title" content="Feel Wheel - Find the words for the vibe">
+    <meta property="og:description" content="A vocabulary for steering AI by feel.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dvelton.github.io/feel-wheel/">
+    <meta property="og:image" content="https://dvelton.github.io/feel-wheel/assets/feel-wheel.png">
+    <title>Feel Wheel - Find the words for the vibe</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">Skip to the wheel</a>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Feel Wheel home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Feel Wheel</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#workspace">Use it</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="https://github.com/dvelton/feel-wheel">GitHub</a>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme">◐</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="kicker">A vocabulary for steering AI by feel</p>
+        <h1>You know <br class="mobile-break">the vibe.<br><em>Now name it.</em></h1>
+        <p class="hero-copy">Vibe coding, vibe writing, vibe design: we often know when an agent's work feels wrong before we know how to explain it. Feel Wheel turns that instinct into precise, practical direction.</p>
+        <a class="primary-button" href="#workspace">Find the words</a>
+      </section>
+
+      <section class="workspace-shell" id="workspace" tabindex="-1" aria-labelledby="workspace-title">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">Start broad, move outward</p>
+            <h2 id="workspace-title">What should it feel like?</h2>
+          </div>
+          <div class="view-switch" role="group" aria-label="Wheel display">
+            <button type="button" class="is-active" data-view="wheel">Wheel</button>
+            <button type="button" data-view="list">List</button>
+          </div>
+        </div>
+
+        <div class="tool-layout">
+          <section class="discovery-panel" aria-label="Discover a vibe">
+            <div class="search-wrap">
+              <label for="vibe-search">Search a feeling, quality, or failure mode</label>
+              <div class="search-field">
+                <span aria-hidden="true">⌕</span>
+                <input id="vibe-search" data-testid="search" type="search" placeholder="Try premium, human, smug, sparse..." autocomplete="off">
+              </div>
+              <div class="search-results" id="search-results" role="listbox" aria-label="Search results"></div>
+            </div>
+
+            <div class="wheel-stage" id="wheel-stage">
+              <svg id="feel-wheel" data-testid="wheel" class="feel-wheel" viewBox="-510 -510 1020 1020" role="group" aria-label="Interactive feel wheel"></svg>
+              <div class="wheel-tip">Click an outer term to add it. Use search if you already have a word in mind.</div>
+            </div>
+            <div class="vibe-list" id="vibe-list" hidden></div>
+          </section>
+
+          <aside class="direction-panel" aria-label="Build your direction">
+            <div class="domain-picker" role="group" aria-label="Output domain">
+              <button type="button" data-domain="writing" data-testid="domain-writing">Writing</button>
+              <button type="button" data-domain="interface">Interface</button>
+              <button type="button" data-domain="code">Code</button>
+              <button type="button" data-domain="image">Image</button>
+            </div>
+
+            <div class="panel-block">
+              <div class="block-heading">
+                <h3>Your blend</h3>
+                <span>Up to 3</span>
+              </div>
+              <div id="blend-list" class="blend-list"></div>
+            </div>
+
+            <article id="vibe-detail" class="vibe-detail" aria-live="polite"></article>
+
+            <div class="panel-block">
+              <div class="block-heading">
+                <h3>It should not feel...</h3>
+                <span>Name the miss</span>
+              </div>
+              <div id="avoid-list" class="chip-list"></div>
+              <form id="avoid-form" class="add-avoid">
+                <label class="sr-only" for="avoid-input">Add something to avoid</label>
+                <input id="avoid-input" placeholder="salesy, sterile, smug...">
+                <button type="submit">Add</button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="output-section" aria-labelledby="output-title">
+        <div class="section-heading output-heading">
+          <div>
+            <p class="kicker">Words with teeth</p>
+            <h2 id="output-title">See it. Use it. Share it.</h2>
+          </div>
+          <div class="output-actions">
+            <button type="button" id="copy-button">Copy FEEL.md</button>
+            <button type="button" id="download-button">Download</button>
+            <button type="button" id="share-button" data-testid="share">Share link</button>
+            <button type="button" id="reset-button">Reset</button>
+          </div>
+        </div>
+        <div class="output-grid">
+          <article class="preview-card" data-testid="preview">
+            <div class="preview-chrome"><span></span><span></span><span></span></div>
+            <p class="preview-eyebrow" id="preview-eyebrow"></p>
+            <h3 id="preview-title"></h3>
+            <p id="preview-body"></p>
+            <div class="preview-dials" id="preview-dials"></div>
+          </article>
+          <div class="compiled-card">
+            <div class="compiled-label">FEEL.md</div>
+            <pre data-testid="compiled-output" id="compiled-output" tabindex="0"></pre>
+          </div>
+        </div>
+        <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="explanation" id="how-it-works" tabindex="-1">
+        <div>
+          <p class="kicker">Why a wheel?</p>
+          <h2>Instinct becomes useful when it becomes specific.</h2>
+        </div>
+        <div class="steps">
+          <article><span>1</span><h3>Find the neighborhood</h3><p>Begin with a broad family such as Clear, Warm, Bold, Calm, Playful, Serious, Lush, or Strange.</p></article>
+          <article><span>2</span><h3>Name the nuance</h3><p>Move outward to a precise term, compare its failure modes, and blend it with up to two neighboring ideas.</p></article>
+          <article><span>3</span><h3>Give it to the agent</h3><p>Export concrete direction for writing, interfaces, code, or images as a readable FEEL.md file.</p></article>
+        </div>
+      </section>
+
+      <section class="origin-note">
+        <p class="kicker">The original spark</p>
+        <p>Feel Wheel was inspired by the feelings-wheel tradition: tools that help people move from a broad emotional category to a more precise word. Gloria Willcox published the influential Feeling Wheel in 1982. This project applies the same general act of progressive naming to creative direction for AI, using an original taxonomy and visual design.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>Feel Wheel by Dan Velton</span>
+      <span>No accounts, analytics, backend, or external runtime dependencies.</span>
+      <a href="https://github.com/dvelton/feel-wheel">View source</a>
+    </footer>
+
+    <noscript>Feel Wheel requires JavaScript for the interactive tool. The source and full taxonomy remain available on GitHub.</noscript>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
+
