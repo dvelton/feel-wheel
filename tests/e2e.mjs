@@ -210,6 +210,9 @@ try {
   await run(Number(serverMatch[1]), browserPort);
 } finally {
   await Promise.all([stopChild(server), stopChild(browser)]);
-  if (profile) rmSync(profile, { recursive: true, force: true });
+  if (profile) {
+    await delay(250);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
 }
 
